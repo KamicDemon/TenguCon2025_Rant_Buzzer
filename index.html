@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown Timer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        .seven-segment {
+            font-family: 'Orbitron', monospace;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000, 0 0 30px #ff0000;
+        }
+        
+        .glow-red {
+            box-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000, 0 0 30px #ff0000;
+            transition: all 0.3s ease;
+        }
+        
+        .glow-red:hover {
+            box-shadow: 0 0 15px #ff0000, 0 0 30px #ff0000, 0 0 45px #ff0000;
+            transform: scale(1.05);
+        }
+        
+        .glow-red:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen flex flex-col text-white">
+    <!-- Audio element for timer expiration sound -->
+    <audio id="timerSound" preload="auto">
+        <source src="timer-end.mp3" type="audio/mpeg">
+        <source src="timer-end.wav" type="audio/wav">
+    </audio>
+    
+    <!-- Red Bar at Top -->
+    <div class="w-full h-4 bg-red-600 shadow-lg"></div>
+    
+    <div class="flex-1 flex flex-col items-center justify-between p-8">
+    <!-- Top Section with Logo and Text -->
+    <div class="text-center">
+        <img src="logo.png" alt="Logo" class="h-32 mx-auto mb-4">
+        <p class="text-3xl text-red-500 font-semibold">TenguCon 2025 Rant Time</p>
+    </div>
+    
+    <!-- Middle Section with Button/Countdown -->
+    <div class="flex items-center justify-center">
+        <!-- Start Button -->
+        <button id="startButton" class="w-96 h-96 bg-red-600 hover:bg-red-700 text-white text-6xl font-bold rounded-lg glow-red transition-all duration-300">
+            IF YOU 
+            SNITCH
+            YOU A 
+            BITCH
+        </button>
+        
+        <!-- Countdown Display -->
+        <div id="countdownDisplay" class="hidden flex flex-col items-center">
+            <div class="text-red-500 font-bold seven-segment mb-8" style="font-size: 120px;">
+                <span id="minutes">5</span>:<span id="seconds">00</span>
+            </div>
+            <!-- Cancel Button -->
+            <button id="cancelButton" class="px-8 py-3 bg-red-600 hover:bg-red-700 text-white text-xl font-bold rounded-lg glow-red transition-all duration-300">
+                CANCEL
+            </button>
+        </div>
+    </div>
+    
+    <!-- Bottom Text -->
+    <div class="text-center">
+        <!-- Empty div to maintain layout balance -->
+    </div>
+    </div>
+    
+    <script>
+        let countdown = null;
+        let totalSeconds = 300; // 5 minutes in seconds
+        
+        const startButton = document.getElementById('startButton');
+        const countdownDisplay = document.getElementById('countdownDisplay');
+        const minutesSpan = document.getElementById('minutes');
+        const secondsSpan = document.getElementById('seconds');
+        const cancelButton = document.getElementById('cancelButton');
+        const timerSound = document.getElementById('timerSound');
+        
+        function updateDisplay() {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            minutesSpan.textContent = minutes;
+            secondsSpan.textContent = seconds.toString().padStart(2, '0');
+        }
+        
+        function startCountdown() {
+            // Hide button, show countdown
+            startButton.classList.add('hidden');
+            countdownDisplay.classList.remove('hidden');
+            
+            // Reset to 5 minutes
+            totalSeconds = 300;
+            updateDisplay();
+            
+            // Start the countdown
+            countdown = setInterval(() => {
+                totalSeconds--;
+                updateDisplay();
+                
+                if (totalSeconds <= 0) {
+                    clearInterval(countdown);
+                    // Play the timer sound
+                    timerSound.play().catch(e => console.log('Audio play failed:', e));
+                    // Flash the display
+                    countdownDisplay.classList.add('animate-pulse');
+                    
+                    // Reset after 3 seconds
+                    setTimeout(() => {
+                        countdownDisplay.classList.add('hidden');
+                        countdownDisplay.classList.remove('animate-pulse');
+                        startButton.classList.remove('hidden');
+                        totalSeconds = 300;
+                    }, 3000);
+                }
+            }, 1000);
+        }
+        
+        function cancelCountdown() {
+            clearInterval(countdown);
+            countdownDisplay.classList.add('hidden');
+            startButton.classList.remove('hidden');
+            totalSeconds = 300;
+        }
+        
+        startButton.addEventListener('click', startCountdown);
+        cancelButton.addEventListener('click', cancelCountdown);
+    </script>
+</body>
+</html>
